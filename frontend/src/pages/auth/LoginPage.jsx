@@ -57,6 +57,9 @@ export default function LoginPage() {
         <p className="muted small">
           No account? <Link to="/register">Register as a researcher</Link>
         </p>
+        <p className="muted small">
+          Lab users such as alice/bob/carol belong to the target API, not this console.
+        </p>
       </form>
     </div>
   );

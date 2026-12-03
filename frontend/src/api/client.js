@@ -57,6 +57,11 @@ function sanitize(error) {
 /** Human-readable message for an API error, including field validation errors. */
 export function errorMessage(error) {
   if (!error) return '';
+  // Vite/Nginx proxy failures often surface as 5xx with an HTML/empty body when the scanner is down.
+  if (!error.status || error.status === 502 || error.status === 503 || error.status === 504
+      || (error.status >= 500 && (error.body == null || typeof error.body === 'string'))) {
+    return 'The scanner API is unreachable. Start secureapi-scanner on port 8080, then retry.';
+  }
   const body = error.body;
   if (body && typeof body === 'object') {
     const fields = body.fieldErrors
@@ -65,8 +70,7 @@ export function errorMessage(error) {
     const main = body.message || body.error || `Request failed (${error.status})`;
     return fields.length ? `${main} — ${fields.join('; ')}` : main;
   }
-  if (error.status) return `Request failed (${error.status})`;
-  return 'The scanner API is unreachable';
+  return `Request failed (${error.status})`;
 }
 
 /** Downloads an authenticated file (reports) through a temporary object URL. */
