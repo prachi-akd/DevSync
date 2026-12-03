@@ -1,0 +1,1234 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "description": "Controlled Student Management API with configurable Broken Object Level Authorization (BOLA) scenarios. For authorized security research only.",
+        "title": "SecureAPI Target API",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "description": "Generated server url",
+            "url": "http://localhost:8081"
+        }
+    ],
+    "security": [
+        {
+            "bearerAuth": []
+        }
+    ],
+    "tags": [
+        {
+            "description": "Admin-only experiment control: reset, scenarios, ownership metadata, ground truth",
+            "name": "Lab"
+        },
+        {
+            "description": "Student records owned by users; subject to object-level authorization",
+            "name": "Students"
+        },
+        {
+            "description": "Owner-managed sharing of student records (always enforced)",
+            "name": "Sharing"
+        }
+    ],
+    "paths": {
+        "/api/auth/login": {
+            "post": {
+                "operationId": "login",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoginRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TokenResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "security": [],
+                "summary": "Exchange username and password for a JWT bearer token",
+                "tags": [
+                    "Authentication"
+                ]
+            }
+        },
+        "/api/lab/ground-truth": {
+            "get": {
+                "operationId": "labGroundTruth",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GroundTruthReport"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "summary": "Expected BOLA findings for the active scenario and current data",
+                "tags": [
+                    "Lab"
+                ]
+            }
+        },
+        "/api/lab/ownership": {
+            "get": {
+                "operationId": "labOwnership",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OwnershipMetadataResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "summary": "Ownership and sharing metadata for every resource",
+                "tags": [
+                    "Lab"
+                ]
+            }
+        },
+        "/api/lab/reset": {
+            "post": {
+                "operationId": "labReset",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "restoreDefaultScenario",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ResetResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "summary": "Restore the fixed experimental dataset (optionally also the configured default scenario)",
+                "tags": [
+                    "Lab"
+                ]
+            }
+        },
+        "/api/lab/scenario": {
+            "get": {
+                "operationId": "labGetScenario",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ScenarioResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "summary": "Active authorization scenario",
+                "tags": [
+                    "Lab"
+                ]
+            },
+            "put": {
+                "operationId": "labUpdateScenario",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ScenarioUpdateRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ScenarioResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "summary": "Switch the active authorization scenario at runtime",
+                "tags": [
+                    "Lab"
+                ]
+            }
+        },
+        "/api/lab/scenario/presets": {
+            "get": {
+                "operationId": "labListPresets",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ScenarioResponse"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "summary": "Available scenario presets",
+                "tags": [
+                    "Lab"
+                ]
+            }
+        },
+        "/api/students": {
+            "get": {
+                "operationId": "listStudents",
+                "parameters": [
+                    {
+                        "description": "Integer student ID (e.g. 101) or student UUID (publicId)",
+                        "in": "query",
+                        "name": "id",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/StudentResponse"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "summary": "List students visible to the caller, or fetch one by the id query parameter",
+                "tags": [
+                    "Students"
+                ]
+            },
+            "post": {
+                "operationId": "createStudent",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateStudentRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StudentResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "summary": "Create a student owned by the caller",
+                "tags": [
+                    "Students"
+                ]
+            }
+        },
+        "/api/students/lookup": {
+            "post": {
+                "operationId": "lookupStudent",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StudentLookupRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StudentResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "summary": "Get a student by an identifier supplied in the JSON body",
+                "tags": [
+                    "Students"
+                ]
+            }
+        },
+        "/api/students/{id}": {
+            "delete": {
+                "operationId": "deleteStudent",
+                "parameters": [
+                    {
+                        "description": "Integer student ID (e.g. 101) or student UUID (publicId)",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                },
+                "summary": "Delete a student",
+                "tags": [
+                    "Students"
+                ]
+            },
+            "get": {
+                "operationId": "getStudent",
+                "parameters": [
+                    {
+                        "description": "Integer student ID (e.g. 101) or student UUID (publicId)",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StudentResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "summary": "Get a student by integer ID or UUID",
+                "tags": [
+                    "Students"
+                ]
+            },
+            "patch": {
+                "operationId": "patchStudent",
+                "parameters": [
+                    {
+                        "description": "Integer student ID (e.g. 101) or student UUID (publicId)",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchStudentRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StudentResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "summary": "Partially update a student",
+                "tags": [
+                    "Students"
+                ]
+            },
+            "put": {
+                "operationId": "replaceStudent",
+                "parameters": [
+                    {
+                        "description": "Integer student ID (e.g. 101) or student UUID (publicId)",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateStudentRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StudentResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "summary": "Replace a student's details",
+                "tags": [
+                    "Students"
+                ]
+            }
+        },
+        "/api/students/{id}/shares": {
+            "get": {
+                "operationId": "listStudentShares",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ShareResponse"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "summary": "List users a student is shared with",
+                "tags": [
+                    "Sharing"
+                ]
+            },
+            "post": {
+                "operationId": "grantStudentShare",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ShareRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ShareResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "summary": "Share a student with another user (creates or updates the permission)",
+                "tags": [
+                    "Sharing"
+                ]
+            }
+        },
+        "/api/students/{id}/shares/{userId}": {
+            "delete": {
+                "operationId": "revokeStudentShare",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "userId",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                },
+                "summary": "Revoke a user's access to a student",
+                "tags": [
+                    "Sharing"
+                ]
+            }
+        },
+        "/api/users/me": {
+            "get": {
+                "operationId": "getCurrentUser",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "summary": "Profile of the authenticated user (identifies which account a token belongs to)",
+                "tags": [
+                    "Users"
+                ]
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "CreateStudentRequest": {
+                "type": "object",
+                "properties": {
+                    "department": {
+                        "type": "string",
+                        "maxLength": 80,
+                        "minLength": 0
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 160,
+                        "minLength": 0
+                    },
+                    "enrollmentYear": {
+                        "type": "integer",
+                        "format": "int32",
+                        "maximum": 2100,
+                        "minimum": 1990
+                    },
+                    "fullName": {
+                        "type": "string",
+                        "maxLength": 120,
+                        "minLength": 0
+                    },
+                    "gpa": {
+                        "type": "number",
+                        "maximum": 10.0,
+                        "minimum": 0.0
+                    },
+                    "ownerId": {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Owner user ID. Defaults to the caller; only admins may assign another owner."
+                    }
+                },
+                "required": [
+                    "department",
+                    "email",
+                    "fullName"
+                ]
+            },
+            "Grant": {
+                "type": "object",
+                "properties": {
+                    "permission": {
+                        "type": "string",
+                        "enum": [
+                            "READ",
+                            "WRITE"
+                        ]
+                    },
+                    "userId": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                }
+            },
+            "GroundTruthReport": {
+                "type": "object",
+                "properties": {
+                    "listExposure": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ListExposure"
+                        }
+                    },
+                    "objectAccess": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ObjectAccessExpectation"
+                        }
+                    },
+                    "operations": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OperationStatus"
+                        }
+                    },
+                    "ownerAssignment": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OwnerAssignment"
+                        }
+                    },
+                    "scenario": {
+                        "$ref": "#/components/schemas/ScenarioResponse"
+                    },
+                    "summary": {
+                        "$ref": "#/components/schemas/Summary"
+                    }
+                }
+            },
+            "ListExposure": {
+                "type": "object",
+                "properties": {
+                    "exposedForeignStudentIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    },
+                    "legitimateStudentIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    },
+                    "userId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "username": {
+                        "type": "string"
+                    },
+                    "vulnerable": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "LoginRequest": {
+                "type": "object",
+                "properties": {
+                    "password": {
+                        "type": "string",
+                        "maxLength": 128,
+                        "minLength": 0
+                    },
+                    "username": {
+                        "type": "string",
+                        "maxLength": 64,
+                        "minLength": 0
+                    }
+                },
+                "required": [
+                    "password",
+                    "username"
+                ]
+            },
+            "ObjectAccessExpectation": {
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "enum": [
+                            "LIST",
+                            "READ",
+                            "CREATE",
+                            "UPDATE",
+                            "PATCH",
+                            "DELETE"
+                        ]
+                    },
+                    "legitimate": {
+                        "type": "boolean"
+                    },
+                    "method": {
+                        "type": "string"
+                    },
+                    "ownerId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "path": {
+                        "type": "string"
+                    },
+                    "permitted": {
+                        "type": "boolean"
+                    },
+                    "publicId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "studentId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "userId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "username": {
+                        "type": "string"
+                    },
+                    "vulnerable": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "OperationStatus": {
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "enum": [
+                            "LIST",
+                            "READ",
+                            "CREATE",
+                            "UPDATE",
+                            "PATCH",
+                            "DELETE"
+                        ]
+                    },
+                    "method": {
+                        "type": "string"
+                    },
+                    "mode": {
+                        "type": "string",
+                        "enum": [
+                            "SECURE",
+                            "VULNERABLE"
+                        ]
+                    },
+                    "path": {
+                        "type": "string"
+                    }
+                }
+            },
+            "OwnerAssignment": {
+                "type": "object",
+                "properties": {
+                    "canAssignForeignOwner": {
+                        "type": "boolean"
+                    },
+                    "userId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "username": {
+                        "type": "string"
+                    },
+                    "vulnerable": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "OwnershipMetadataResponse": {
+                "type": "object",
+                "properties": {
+                    "resources": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ResourceOwnership"
+                        }
+                    },
+                    "users": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/UserResponse"
+                        }
+                    }
+                }
+            },
+            "PatchStudentRequest": {
+                "type": "object",
+                "properties": {
+                    "department": {
+                        "type": "string",
+                        "maxLength": 80,
+                        "minLength": 1,
+                        "pattern": ".*\\S.*"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 160,
+                        "minLength": 3
+                    },
+                    "enrollmentYear": {
+                        "type": "integer",
+                        "format": "int32",
+                        "maximum": 2100,
+                        "minimum": 1990
+                    },
+                    "fullName": {
+                        "type": "string",
+                        "maxLength": 120,
+                        "minLength": 1,
+                        "pattern": ".*\\S.*"
+                    },
+                    "gpa": {
+                        "type": "number",
+                        "maximum": 10.0,
+                        "minimum": 0.0
+                    }
+                }
+            },
+            "ResetResponse": {
+                "type": "object",
+                "properties": {
+                    "dataset": {
+                        "$ref": "#/components/schemas/ResetSummary"
+                    },
+                    "scenario": {
+                        "$ref": "#/components/schemas/ScenarioResponse"
+                    }
+                }
+            },
+            "ResetSummary": {
+                "type": "object",
+                "properties": {
+                    "shares": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "students": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "users": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "ResourceOwnership": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "ownerId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "pathTemplate": {
+                        "type": "string"
+                    },
+                    "publicId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "resourceType": {
+                        "type": "string"
+                    },
+                    "sharedWith": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Grant"
+                        }
+                    }
+                }
+            },
+            "ScenarioResponse": {
+                "type": "object",
+                "properties": {
+                    "denialStyle": {
+                        "type": "string",
+                        "enum": [
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "OK_WITH_ERROR_BODY"
+                        ]
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "modes": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string",
+                            "enum": [
+                                "SECURE",
+                                "VULNERABLE"
+                            ]
+                        }
+                    },
+                    "preset": {
+                        "type": "string",
+                        "enum": [
+                            "SECURE",
+                            "FULLY_VULNERABLE",
+                            "VULNERABLE_LIST",
+                            "VULNERABLE_READ",
+                            "VULNERABLE_CREATE",
+                            "VULNERABLE_UPDATE",
+                            "VULNERABLE_PATCH",
+                            "VULNERABLE_DELETE",
+                            "SECURE_READ_VULNERABLE_WRITE",
+                            "MIXED"
+                        ]
+                    }
+                }
+            },
+            "ScenarioUpdateRequest": {
+                "type": "object",
+                "properties": {
+                    "denialStyle": {
+                        "type": "string",
+                        "description": "Defaults to FORBIDDEN",
+                        "enum": [
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "OK_WITH_ERROR_BODY"
+                        ]
+                    },
+                    "overrides": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string",
+                            "enum": [
+                                "SECURE",
+                                "VULNERABLE"
+                            ]
+                        },
+                        "description": "Per-action modes applied on top of the preset"
+                    },
+                    "preset": {
+                        "type": "string",
+                        "enum": [
+                            "SECURE",
+                            "FULLY_VULNERABLE",
+                            "VULNERABLE_LIST",
+                            "VULNERABLE_READ",
+                            "VULNERABLE_CREATE",
+                            "VULNERABLE_UPDATE",
+                            "VULNERABLE_PATCH",
+                            "VULNERABLE_DELETE",
+                            "SECURE_READ_VULNERABLE_WRITE",
+                            "MIXED"
+                        ]
+                    }
+                },
+                "required": [
+                    "preset"
+                ]
+            },
+            "ShareRequest": {
+                "type": "object",
+                "properties": {
+                    "permission": {
+                        "type": "string",
+                        "enum": [
+                            "READ",
+                            "WRITE"
+                        ]
+                    },
+                    "userId": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "permission",
+                    "userId"
+                ]
+            },
+            "ShareResponse": {
+                "type": "object",
+                "properties": {
+                    "permission": {
+                        "type": "string",
+                        "enum": [
+                            "READ",
+                            "WRITE"
+                        ]
+                    },
+                    "studentId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "userId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "username": {
+                        "type": "string"
+                    }
+                }
+            },
+            "StudentLookupRequest": {
+                "type": "object",
+                "properties": {
+                    "publicId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "Student UUID"
+                    },
+                    "studentId": {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Integer student ID",
+                        "example": 101
+                    }
+                }
+            },
+            "StudentResponse": {
+                "type": "object",
+                "properties": {
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "department": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "enrollmentYear": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "fullName": {
+                        "type": "string"
+                    },
+                    "gpa": {
+                        "type": "number"
+                    },
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "ownerId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "publicId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "updatedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "x-secureapi-ownership": {
+                    "identifierFields": [
+                        "id",
+                        "publicId"
+                    ],
+                    "ownerField": "ownerId",
+                    "ownerReference": "/api/users/me#id",
+                    "resource": "student"
+                }
+            },
+            "Summary": {
+                "type": "object",
+                "properties": {
+                    "legitimateAccesses": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "objectAccessChecks": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "vulnerableAccesses": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "vulnerableActions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "LIST",
+                                "READ",
+                                "CREATE",
+                                "UPDATE",
+                                "PATCH",
+                                "DELETE"
+                            ]
+                        }
+                    }
+                }
+            },
+            "TokenResponse": {
+                "type": "object",
+                "properties": {
+                    "accessToken": {
+                        "type": "string"
+                    },
+                    "expiresIn": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "tokenType": {
+                        "type": "string"
+                    },
+                    "user": {
+                        "$ref": "#/components/schemas/UserResponse"
+                    }
+                }
+            },
+            "UpdateStudentRequest": {
+                "type": "object",
+                "properties": {
+                    "department": {
+                        "type": "string",
+                        "maxLength": 80,
+                        "minLength": 0
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 160,
+                        "minLength": 0
+                    },
+                    "enrollmentYear": {
+                        "type": "integer",
+                        "format": "int32",
+                        "maximum": 2100,
+                        "minimum": 1990
+                    },
+                    "fullName": {
+                        "type": "string",
+                        "maxLength": 120,
+                        "minLength": 0
+                    },
+                    "gpa": {
+                        "type": "number",
+                        "maximum": 10.0,
+                        "minimum": 0.0
+                    }
+                },
+                "required": [
+                    "department",
+                    "email",
+                    "fullName"
+                ]
+            },
+            "UserResponse": {
+                "type": "object",
+                "properties": {
+                    "displayName": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "publicId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "role": {
+                        "type": "string",
+                        "enum": [
+                            "USER",
+                            "ADMIN"
+                        ]
+                    },
+                    "username": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "securitySchemes": {
+            "bearerAuth": {
+                "bearerFormat": "JWT",
+                "scheme": "bearer",
+                "type": "http"
+            }
+        }
+    }
+}

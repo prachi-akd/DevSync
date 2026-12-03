@@ -1,0 +1,33 @@
+[Unit]
+Description=SecureAPI ownership-aware BOLA scanner
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=secureapi
+Group=secureapi
+WorkingDirectory=/opt/secureapi
+# Secrets (DB password, JWT and encryption keys) live only in this root-owned, mode 600 file.
+EnvironmentFile=/etc/secureapi/scanner.env
+ExecStart=/usr/bin/java -Xms256m -Xmx768m -jar /opt/secureapi/secureapi-scanner.jar
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=5
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/secureapi
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,63 @@
+server:
+  port: ${TARGET_PORT:8081}
+  error:
+    include-stacktrace: never
+    include-message: never
+
+spring:
+  application:
+    name: secureapi-target-api
+  datasource:
+    url: jdbc:h2:mem:secureapi_target;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: create-drop
+
+# The specification is intentionally public: it is the scanner's primary discovery input.
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+  writer-with-order-by-keys: true
+
+target:
+  jwt:
+    issuer: secureapi-target-api
+    # Development default only. Always set TARGET_JWT_SECRET (>= 32 bytes) outside a local lab.
+    secret: ${TARGET_JWT_SECRET:local-dev-only-secureapi-target-secret-change-me}
+    ttl: ${TARGET_JWT_TTL:60m}
+  lab:
+    reset-on-startup: ${TARGET_RESET_ON_STARTUP:true}
+  scenario:
+    # SECURE | FULLY_VULNERABLE | VULNERABLE_LIST | VULNERABLE_READ | VULNERABLE_CREATE | VULNERABLE_UPDATE
+    # | VULNERABLE_PATCH | VULNERABLE_DELETE | SECURE_READ_VULNERABLE_WRITE | MIXED
+    preset: ${TARGET_SCENARIO:SECURE}
+    # FORBIDDEN | NOT_FOUND | OK_WITH_ERROR_BODY
+    denial-style: ${TARGET_DENIAL_STYLE:FORBIDDEN}
+    # Per-action overrides on top of the preset, e.g. TARGET_SCENARIO_OVERRIDES_UPDATE=VULNERABLE
+    overrides: {}
+  seed:
+    passwords:
+      alice: ${TARGET_PASSWORD_ALICE:Alice@12345}
+      bob: ${TARGET_PASSWORD_BOB:Bob@12345}
+      carol: ${TARGET_PASSWORD_CAROL:Carol@12345}
+      admin: ${TARGET_PASSWORD_ADMIN:Admin@12345}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: mysql
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/secureapi_target?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:secureapi}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update

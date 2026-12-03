@@ -1,0 +1,61 @@
+server:
+  port: ${SCANNER_PORT:8080}
+  error:
+    include-stacktrace: never
+    include-message: never
+
+spring:
+  application:
+    name: secureapi-scanner
+  datasource:
+    url: jdbc:h2:file:${SCANNER_DATA_DIR:./data}/secureapi_scanner;MODE=MySQL;DATABASE_TO_LOWER=TRUE;AUTO_SERVER=FALSE
+    username: sa
+    password: ""
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+
+scanner:
+  jwt:
+    issuer: secureapi-scanner
+    # Development default only. Always set SCANNER_JWT_SECRET (>= 32 bytes) in deployment.
+    secret: ${SCANNER_JWT_SECRET:local-dev-only-secureapi-scanner-jwt-secret-change-me}
+    ttl: ${SCANNER_JWT_TTL:8h}
+  crypto:
+    # Encrypts stored target credentials. Changing it makes stored credentials unreadable.
+    secret: ${SCANNER_ENCRYPTION_KEY:local-dev-only-secureapi-scanner-encryption-key-change}
+  http:
+    connect-timeout: ${SCANNER_HTTP_CONNECT_TIMEOUT:8s}
+    request-timeout: ${SCANNER_HTTP_REQUEST_TIMEOUT:15s}
+    # Set to false when the scanner is shared and targets must be public hosts.
+    allow-private-networks: ${SCANNER_ALLOW_PRIVATE_NETWORKS:true}
+  engine:
+    max-requests-per-scan: ${SCANNER_MAX_REQUESTS_PER_SCAN:5000}
+    max-objects-per-account: ${SCANNER_MAX_OBJECTS_PER_ACCOUNT:40}
+  bootstrap:
+    enabled: true
+    username: ${SCANNER_ADMIN_USERNAME:admin}
+    email: ${SCANNER_ADMIN_EMAIL:admin@secureapi.local}
+    password: ${SCANNER_ADMIN_PASSWORD:}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: mysql
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/secureapi_scanner?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:secureapi}
+    password: ${DB_PASSWORD:}
